@@ -1,0 +1,88 @@
+name: OpenWiki Auto-Update
+
+# Auto-maintains the repo's openwiki/ documentation.
+# Trigger: on push to main (code changes only — paths-ignore prevents self-loop).
+# Author: Librarian (fumadocs-lead). Piloto sitenso/bazar-lab.
+# Secret approach: OW1-pattern — identity openwiki-ct (Viewer sobre project openwiki)
+# trae OPENWIKI_LITELLM_VIRTUAL_KEY via INFISICAL_* repo-secrets from the job.
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - 'openwiki/**'
+      - '.last-update.json'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+
+jobs:
+  update-wiki:
+    runs-on: docker
+    container:
+      image: node:22-bookworm
+    steps:
+      - name: Checkout (full history for git log analysis)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install jq and curl
+        run: apt-get update && apt-get install -y --no-install-recommends jq curl && rm -rf /var/lib/apt/lists/*
+
+      - name: Fetch LiteLLM virtual key from Infisical
+        env:
+          INFISICAL_API_URL: ${{ secrets.INFISICAL_API_URL }}
+          INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
+          INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
+          # project openwiki ID (to be filled by infisical-lead)
+          OPENWIKI_PROJECT_ID: ${{ secrets.OPENWIKI_PROJECT_ID }}
+        run: |
+          if [ -z "$INFISICAL_CLIENT_ID" ]; then
+            echo "⚠️ Infisical secrets not configured — skipping wiki update"
+            echo "Configure repo secrets: INFISICAL_API_URL, INFISICAL_CLIENT_ID, INFISICAL_CLIENT_SECRET, OPENWIKI_PROJECT_ID"
+            exit 0
+          fi
+          TOKEN=$(curl -s -X POST "${INFISICAL_API_URL}/api/v1/auth/universal-auth/login" \
+            -H "Content-Type: application/json" \
+            -d "{\"clientId\":\"${INFISICAL_CLIENT_ID}\",\"clientSecret\":\"${INFISICAL_CLIENT_SECRET}\"}" \
+            | jq -r '.accessToken')
+          if [ -z "$TOKEN" ] || [ "$TOKEN" = "null" ]; then
+            echo "❌ Infisical login failed"
+            exit 1
+          fi
+          # fetch the virtual key (never print the value)
+          OPENWIKI_LITELLM_VIRTUAL_KEY=$(curl -s "${INFISICAL_API_URL}/api/v3/secrets/raw/OPENWIKI_LITELLM_VIRTUAL_KEY?workspaceId=${OPENWIKI_PROJECT_ID}&environment=prod&secretPath=/" \
+            -H "Authorization: Bearer $TOKEN" | jq -r '.secret.secretValue')
+          if [ -z "$OPENWIKI_LITELLM_VIRTUAL_KEY" ] || [ "$OPENWIKI_LITELLM_VIRTUAL_KEY" = "null" ]; then
+            echo "❌ Could not fetch OPENWIKI_LITELLM_VIRTUAL_KEY"
+            exit 1
+          fi
+          # expose to next steps via GITHUB_ENV (masked in logs)
+          echo "OPENWIKI_LITELLM_VIRTUAL_KEY=$OPENWIKI_LITELLM_VIRTUAL_KEY" >> "$GITHUB_ENV"
+          echo "✅ Virtual key fetched (len=${#OPENWIKI_LITELLM_VIRTUAL_KEY})"
+
+      - name: Install OpenWiki
+        run: npm install -g openwiki@0.2.5
+
+      - name: Update wiki
+        env:
+          OPENWIKI_PROVIDER: openai-compatible
+          OPENAI_COMPATIBLE_BASE_URL: http://litellm.lan/v1
+          OPENWIKI_MODEL_ID: glm-4.7
+          OPENAI_COMPATIBLE_API_KEY: ${{ env.OPENWIKI_LITELLM_VIRTUAL_KEY }}
+          NODE_OPTIONS: --dns-result-order=ipv4first
+          OPENWIKI_TELEMETRY_DISABLED: "1"
+        run: openwiki code --update
+
+      - name: Commit and push wiki changes
+        run: |
+          git config --global user.name "OpenWiki Agent"
+          git config --global user.email "openwiki-agent@forgejo.lan"
+          git add openwiki/ AGENTS.md CLAUDE.md .last-update.json 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "No wiki changes to commit"
+          else
+            git commit -m "docs(openwiki): auto-update codebase wiki [skip ci]"
+            git push origin main
+            echo "✅ Wiki updated and pushed"
+          fi
