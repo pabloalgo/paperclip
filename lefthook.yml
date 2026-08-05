@@ -1,0 +1,7 @@
+# lefthook.yml — portfolio governance enforcement
+pre-commit:
+  parallel: true
+  commands:
+    agents-md-lead:
+      glob: "AGENTS.md"
+      run: bash /home/pablo/dev/projects/infrastructure/scripts/check-agents-md-lead.sh {staged_files}
