@@ -1,7 +1,7 @@
 name: OpenWiki Auto-Update
 
 # Auto-maintains the repo's openwiki/ documentation.
-# Trigger: on push to main (code changes only — paths-ignore prevents self-loop).
+# Trigger: on push to default branch (code changes only — paths-ignore prevents self-loop).
 # Author: Librarian (fumadocs-lead). Piloto sitenso/bazar-lab.
 # Secret approach: OW1-pattern — identity openwiki-ct (Viewer sobre project openwiki)
 # trae OPENWIKI_LITELLM_VIRTUAL_KEY via INFISICAL_* repo-secrets from the job.
@@ -17,6 +17,7 @@ on:
 
 jobs:
   update-wiki:
+    if: ${{ secrets.INFISICAL_CLIENT_ID != '' }}
     runs-on: docker
     container:
       image: node:22-bookworm
@@ -37,12 +38,7 @@ jobs:
           # project openwiki ID (to be filled by infisical-lead)
           OPENWIKI_PROJECT_ID: ${{ secrets.OPENWIKI_PROJECT_ID }}
         run: |
-          if [ -z "$INFISICAL_CLIENT_ID" ]; then
-            echo "⚠️ Infisical secrets not configured — skipping wiki update"
-            echo "Configure repo secrets: INFISICAL_API_URL, INFISICAL_CLIENT_ID, INFISICAL_CLIENT_SECRET, OPENWIKI_PROJECT_ID"
-            exit 0
-          fi
-          TOKEN=$(curl -s -X POST "${INFISICAL_API_URL}/api/v1/auth/universal-auth/login" \
+          TOKEN=$(curl -sk -X POST "${INFISICAL_API_URL}/api/v1/auth/universal-auth/login" \
             -H "Content-Type: application/json" \
             -d "{\"clientId\":\"${INFISICAL_CLIENT_ID}\",\"clientSecret\":\"${INFISICAL_CLIENT_SECRET}\"}" \
             | jq -r '.accessToken')
@@ -51,7 +47,7 @@ jobs:
             exit 1
           fi
           # fetch the virtual key (never print the value)
-          OPENWIKI_LITELLM_VIRTUAL_KEY=$(curl -s "${INFISICAL_API_URL}/api/v3/secrets/raw/OPENWIKI_LITELLM_VIRTUAL_KEY?workspaceId=${OPENWIKI_PROJECT_ID}&environment=prod&secretPath=/" \
+          OPENWIKI_LITELLM_VIRTUAL_KEY=$(curl -sk "${INFISICAL_API_URL}/api/v3/secrets/raw/OPENWIKI_LITELLM_VIRTUAL_KEY?workspaceId=${OPENWIKI_PROJECT_ID}&environment=prod&secretPath=/" \
             -H "Authorization: Bearer $TOKEN" | jq -r '.secret.secretValue')
           if [ -z "$OPENWIKI_LITELLM_VIRTUAL_KEY" ] || [ "$OPENWIKI_LITELLM_VIRTUAL_KEY" = "null" ]; then
             echo "❌ Could not fetch OPENWIKI_LITELLM_VIRTUAL_KEY"
@@ -83,6 +79,6 @@ jobs:
             echo "No wiki changes to commit"
           else
             git commit -m "docs(openwiki): auto-update codebase wiki [skip ci]"
-            git push origin main
+            git push origin master
             echo "✅ Wiki updated and pushed"
           fi
