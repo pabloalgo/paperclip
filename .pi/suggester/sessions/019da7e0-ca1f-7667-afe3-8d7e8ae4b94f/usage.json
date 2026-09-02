@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "suggestionUsage": {
+    "calls": 1,
+    "inputTokens": 353,
+    "outputTokens": 5,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "totalTokens": 358,
+    "costTotal": 0.00028725,
+    "last": {
+      "inputTokens": 353,
+      "outputTokens": 5,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 358,
+      "costTotal": 0.00028725
+    }
+  },
+  "seederUsage": {
+    "calls": 1,
+    "inputTokens": 18866,
+    "outputTokens": 6195,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "totalTokens": 25061,
+    "costTotal": 0.042026999999999995,
+    "last": {
+      "inputTokens": 18866,
+      "outputTokens": 6195,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 25061,
+      "costTotal": 0.042026999999999995
+    }
+  },
+  "updatedAt": "2026-04-19T22:34:37.578Z"
+}

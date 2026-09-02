@@ -1,0 +1,14 @@
+{
+  "stateVersion": 9,
+  "lastSuggestion": {
+    "text": "How are you?",
+    "shownAt": "2026-04-19T22:33:28.998Z",
+    "turnId": "9260fdea",
+    "sourceLeafId": "9260fdea",
+    "variantName": "default",
+    "strategy": "compact",
+    "requestedStrategy": "compact"
+  },
+  "steeringHistory": [],
+  "turnsSinceLastStalenessCheck": 1
+}

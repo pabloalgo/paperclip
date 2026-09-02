@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "sessionId": "019da89a-6d3d-71d8-ac38-72e633f0fb86",
+  "sessionFile": "/home/pablo/.pi/agent/sessions/--home-pablo-dev-projects-paperclip--/2026-04-20T01-56-26-045Z_019da89a-6d3d-71d8-ac38-72e633f0fb86.jsonl",
+  "cwd": "/home/pablo/dev/projects/paperclip",
+  "ignoreLegacyPiSessionEntries": true,
+  "legacyMigration": {
+    "performedAt": "2026-04-20T01:56:27.763Z",
+    "importedLegacyEntries": false,
+    "legacyStateEntryCount": 0,
+    "legacyUsageEntryCount": 0,
+    "note": "Legacy suggester-state/suggester-usage pi session entries were imported once into extension-owned storage and are ignored afterwards."
+  }
+}

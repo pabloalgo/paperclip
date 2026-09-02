@@ -1,0 +1,14 @@
+{
+  "stateVersion": 9,
+  "lastSuggestion": {
+    "text": "What does this project do?",
+    "shownAt": "2026-04-20T00:44:57.911Z",
+    "turnId": "febee0bd",
+    "sourceLeafId": "febee0bd",
+    "variantName": "default",
+    "strategy": "compact",
+    "requestedStrategy": "compact"
+  },
+  "steeringHistory": [],
+  "turnsSinceLastStalenessCheck": 1
+}

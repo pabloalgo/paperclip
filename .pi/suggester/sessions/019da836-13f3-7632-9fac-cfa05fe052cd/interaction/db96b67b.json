@@ -1,0 +1,14 @@
+{
+  "stateVersion": 9,
+  "lastSuggestion": {
+    "text": "hello",
+    "shownAt": "2026-04-20T00:06:56.821Z",
+    "turnId": "db96b67b",
+    "sourceLeafId": "db96b67b",
+    "variantName": "default",
+    "strategy": "compact",
+    "requestedStrategy": "compact"
+  },
+  "steeringHistory": [],
+  "turnsSinceLastStalenessCheck": 1
+}
