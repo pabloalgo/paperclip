@@ -45,6 +45,11 @@ diagnostics/
 .paperclip-local/
 /.idea/
 /.agents/
+.pi/
+**/.pi/
+.serena/
+**/.serena/
+**/.pi-lens/
 
 # Doc maintenance cursor
 .doc-review-cursor
